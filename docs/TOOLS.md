@@ -35,6 +35,23 @@ Available on the main and source MCP surfaces. Read tools appear by default; req
 | [`upcoming_personal_events`](tools/upcoming_personal_events/README.md) | Read |
 | [`view_apple_message_image`](tools/view_apple_message_image/README.md) | Read |
 
+## Apple Home
+
+[Setup, permissions and live verification](resources/home/README.md). Optional separate Mac-backed source; no archive or offline queue.
+
+| Tool | Access |
+| --- | --- |
+| [`get_home_bridge_status`](tools/get_home_bridge_status/README.md) | Read |
+| [`list_home_inventory`](tools/list_home_inventory/README.md) | Read |
+| [`read_home_characteristic`](tools/read_home_characteristic/README.md) | Read |
+| [`write_home_characteristic`](tools/write_home_characteristic/README.md) | Physical action |
+| [`list_homekit_scenes`](tools/list_homekit_scenes/README.md) | Read |
+| [`run_homekit_scene`](tools/run_homekit_scene/README.md) | Physical action |
+| [`list_home_actions`](tools/list_home_actions/README.md) | Read |
+| [`read_home_state`](tools/read_home_state/README.md) | Read contract |
+| [`run_home_action`](tools/run_home_action/README.md) | Physical action |
+| [`run_home_scene`](tools/run_home_scene/README.md) | Physical action |
+
 ## Apple Calendar
 
 [Set up and sync Apple Calendar](resources/calendar/README.md)

@@ -112,6 +112,7 @@ you want. Collection and scheduling are configured separately from MCP reads.
 | Resource | What you can retrieve | Setup and sync |
 | --- | --- | --- |
 | Personal context | Cross-source search, records, timelines and archive status | [README](docs/resources/context/README.md) |
+| Apple Home | Live HomeKit state, explicitly requested controls and scenes through an optional Mac companion | [README](docs/resources/home/README.md) |
 | Apple Calendar | Events, timing, notes and optional native edits | [README](docs/resources/calendar/README.md) |
 | Apple Reminders | Lists, tasks, dates, completion and optional native edits | [README](docs/resources/reminder/README.md) |
 | Apple Contacts | Contact fields and bounded correspondence links | [README](docs/resources/contact/README.md) |

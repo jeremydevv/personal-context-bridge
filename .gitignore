@@ -25,6 +25,9 @@ backups/
 private/
 config.json
 mcp.json
+.mcp.json
+.app.json
+.codex-plugin/
 receivers.json
 apple.json
 canvas.json

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check tracked source for runtime artifacts and common credential patterns.
+"""Check public source and packages for runtime artifacts and private bindings.
 
 Optional PERSONAL_CONTEXT_PRIVATE_MARKERS contains newline-separated private
 strings. Failures print paths/line numbers only, never matching values.
@@ -38,6 +38,7 @@ BAD_PARTS = {
     "models",
     "screenshots",
     "spool",
+    ".codex-plugin",
 }
 BAD_SUFFIX = (
     ".key",
@@ -73,7 +74,15 @@ BAD_NAMES = {
     "saved-video-sync.json",
     ".env",
     "storage-state.json",
+    ".app.json",
+    ".mcp.json",
+    "mcp.json",
 }
+ACCOUNT_BINDING = re.compile(
+    r"\b(?:(?:tunnel|asdk_app|plugin_asdk_app|plugins?|pluginrelease|pluginrel)_"
+    r"|dev-)[a-f0-9]{32}\b",
+    re.IGNORECASE,
+)
 PATTERNS = [
     re.compile(x)
     for x in (
@@ -122,7 +131,8 @@ def tar_metadata_issues(package):
     Only ordinary files/directories and local path/mtime PAX records are supported.
     Diagnostic text never contains header values or extension payloads.
     """
-    failure = str(Path(package).name) + ': archive metadata requires review'
+    safe_name = ACCOUNT_BINDING.sub("[redacted]", Path(package).name)
+    failure = safe_name + ': archive metadata requires review'
     try:
         if not neutral_gzip_metadata(package):
             return [failure]
@@ -182,27 +192,58 @@ def issues(name, data):
         if hashlib.sha256(data).hexdigest() == PUBLIC_ARTWORK[name]:
             return []
         return [name + ": artwork changed; binary review required"]
-    path = Path(name)
     findings = []
+    safe_name = ACCOUNT_BINDING.sub("[redacted]", name)
+    if safe_name != name:
+        findings.append(safe_name + ": account binding requires review")
+    path = Path(safe_name)
     if (
         BAD_PARTS.intersection(path.parts)
-        or name.endswith(BAD_SUFFIX)
+        or safe_name.endswith(BAD_SUFFIX)
         or path.name in BAD_NAMES
         or re.search(r"\.(sqlite\w*|db)(-wal|-shm|-journal)?$", path.name)
     ):
-        findings.append(name + ": runtime artifact")
+        findings.append(safe_name + ": runtime artifact")
     if b"\x00" in data:
-        findings.append(name + ": unexpected binary content")
+        findings.append(safe_name + ": unexpected binary content")
         return findings
     try:
         source = data.decode("utf-8")
     except UnicodeDecodeError:
-        return findings + [name + ": non-UTF-8 file requires review"]
+        return findings + [safe_name + ": non-UTF-8 file requires review"]
     for number, line in enumerate(source.splitlines(), 1):
+        if ACCOUNT_BINDING.search(line):
+            findings.append(f"{safe_name}:{number}: account binding requires review")
         if any(pattern.search(line) for pattern in PATTERNS) or any(
             marker.casefold() in line.casefold() for marker in MARKERS
         ):
-            findings.append(f"{name}:{number}: sensitive pattern requires review")
+            findings.append(f"{safe_name}:{number}: sensitive pattern requires review")
+    return findings
+
+
+def distribution_issues(package):
+    # Public distribution only builds Python packages. Never silently ignore an
+    # exported plugin archive copied into the release directory.
+    findings = issues(package.name, b'')
+    safe_name = ACCOUNT_BINDING.sub("[redacted]", package.name)
+    if package.is_symlink() or not package.is_file():
+        return findings + [safe_name + ": unexpected distribution artifact"]
+    if package.suffix == ".whl":
+        with zipfile.ZipFile(package) as archive:
+            for info in archive.infolist():
+                findings.extend(issues(info.filename, b'' if info.is_dir() else archive.read(info)))
+    elif package.name.endswith(".tar.gz"):
+        findings.extend(tar_metadata_issues(package))
+        with tarfile.open(package) as archive:
+            for info in archive.getmembers():
+                findings.extend(issues(info.name, b''))
+                if info.isfile():
+                    findings.extend(issues(info.name, archive.extractfile(info).read()))
+                elif info.issym() or info.islnk():
+                    safe_entry = ACCOUNT_BINDING.sub("[redacted]", info.name)
+                    findings.append(safe_entry + ": archive link is not allowed")
+    else:
+        findings.append(safe_name + ": unexpected distribution artifact")
     return findings
 
 
@@ -228,7 +269,7 @@ def main():
     for name in names:
         path = ROOT / name
         if path.is_symlink():
-            failures.append(name + ": symlink is not allowed")
+            failures.append(ACCOUNT_BINDING.sub("[redacted]", name) + ": symlink is not allowed")
             continue
         failures.extend(issues(name, path.read_bytes()))
         # The exact staged bytes also matter when the worktree differs.
@@ -254,22 +295,7 @@ def main():
             )
             failures.extend(issues(name, data))
     for package in sorted((ROOT / "dist").glob("*")):
-        if package.suffix == ".whl":
-            with zipfile.ZipFile(package) as archive:
-                for info in archive.infolist():
-                    if not info.is_dir():
-                        failures.extend(issues(info.filename, archive.read(info)))
-        elif package.name.endswith(".tar.gz"):
-            failures.extend(tar_metadata_issues(package))
-            with tarfile.open(package) as archive:
-                for info in archive.getmembers():
-                    failures.extend(issues(info.name, b''))
-                    if info.isfile():
-                        failures.extend(
-                            issues(info.name, archive.extractfile(info).read())
-                        )
-                    elif info.issym() or info.islnk():
-                        failures.append(info.name + ": archive link is not allowed")
+        failures.extend(distribution_issues(package))
     if failures:
         print("\n".join(sorted(set(failures))))
         return 1

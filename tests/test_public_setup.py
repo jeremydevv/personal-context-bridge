@@ -36,6 +36,27 @@ class PublicSetupTests(unittest.TestCase):
             root = Path(tmp) / 'link'; root.symlink_to(tmp)
             with self.assertRaises(ValueError): initialize(root)
 
+    def test_new_installation_only_points_to_its_own_empty_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = initialize(Path(tmp) / "first", demo=True)
+            second = initialize(Path(tmp) / "second")
+            first_key = Path(first["key_file"]).read_bytes()
+            second_key = Path(second["key_file"]).read_bytes()
+            self.assertTrue(first_key != second_key)
+            config = json.loads(Path(second["client_config"]).read_text())
+            self.assertEqual({"mcpServers"}, set(config))
+            self.assertEqual({"personal-context"}, set(config["mcpServers"]))
+            server = config["mcpServers"]["personal-context"]
+            self.assertEqual({"command", "args", "env"}, set(server))
+            self.assertEqual({"PERSONAL_CONTEXT_DB": second["database"],
+                              "PERSONAL_CONTEXT_KEY_FILE": second["key_file"]},
+                             server["env"])
+            store = Store(second["database"], key_file=second["key_file"])
+            try:
+                self.assertEqual([], store.search("fictional", limit=20))
+            finally:
+                store.close()
+
     def test_mail_sender_requires_private_configuration(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError): _script({'to': [], 'cc': [], 'bcc': []}, 'Test', 'body')

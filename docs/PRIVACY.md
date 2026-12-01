@@ -56,7 +56,10 @@ transport rather than exposing the HTTP endpoints directly.
 Before contributing or publishing a fork:
 
 - Never copy `data`, `runtime`, keys, private config, logs, exports, screenshots,
-  plugin account manifests or an installed virtual environment.
+  plugin account manifests or an installed virtual environment. The release
+  checker rejects account-linked plugin manifests, generated MCP configs, and
+  concrete OpenAI app, plugin, and tunnel identifiers in public files. Document
+  placeholders so each user creates their own private connection instead.
 - Review the exact staged files and package artifacts. `.gitignore` is a guardrail,
   not a detector for personal information in source strings or Git history.
 - Run `scripts/check_release.py` and review every new test fixture for provenance.

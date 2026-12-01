@@ -6,6 +6,7 @@ import io
 import tarfile
 import tempfile
 import gzip
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -105,6 +106,46 @@ class PublicationBoundaryTests(unittest.TestCase):
             self.assertNotIn("fictional-personal-marker", str(findings))
         finally:
             release.MARKERS.pop()
+
+    def test_account_manifests_and_runtime_mcp_configs_stay_out_of_releases(self):
+        for path in (".app.json", "bundle/.app.json", ".mcp.json", "mcp.json",
+                     "bundle/.codex-plugin/plugin.json"):
+            with self.subTest(path=path):
+                result = subprocess.run(
+                    ["git", "check-ignore", "--no-index", "-q", path], cwd=ROOT
+                )
+                self.assertEqual(0, result.returncode)
+                self.assertTrue(release.issues(path, b"{}"))
+
+    def test_concrete_private_app_and_tunnel_bindings_are_rejected(self):
+        for prefix in ("tunnel_", "asdk_app_", "plugin_asdk_app_", "plugins_",
+                       "plugin_", "PluginRelease_", "pluginrel_", "dev-"):
+            binding = prefix + "a1" * 16
+            with self.subTest(prefix=prefix):
+                self.assertEqual(
+                    ["examples/settings.json:2: account binding requires review"],
+                    release.issues("examples/settings.json",
+                                   f'{{\n"id": "{binding}"\n}}'.encode()),
+                )
+                findings = release.issues(f"examples/{binding}/settings.json", b"{}")
+                self.assertTrue(findings)
+                self.assertNotIn(binding, str(findings))
+
+    def test_self_hosted_setup_placeholders_are_allowed(self):
+        self.assertEqual([], release.issues(
+            "docs/CHATGPT.md",
+            b'tunnel-client --tunnel-id "$CONTEXT_TUNNEL_ID"\nUse your own app.\n',
+        ))
+
+    def test_public_artifacts_cannot_include_private_plugin_exports(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for suffix in (".zip", ".whl"):
+                package = root / ("fictional" + suffix)
+                with zipfile.ZipFile(package, "w") as archive:
+                    archive.writestr(".app.json", "{}")
+                with self.subTest(suffix=suffix):
+                    self.assertTrue(release.distribution_issues(package))
 
     def test_only_reviewed_artwork_bytes_are_allowed(self):
         self.assertEqual(5, len(release.PUBLIC_ARTWORK))

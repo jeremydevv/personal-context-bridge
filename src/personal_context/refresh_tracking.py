@@ -10,10 +10,10 @@ from pathlib import Path
 
 from .refresh_readiness import source_readiness_metadata
 
-SOURCES = ('calendar','reminder','contact','mail','message','note','voice_memo','canvas','obsidian','saved_video','health','location','google_timeline','icloud_drive','summaries')
+SOURCES = ('calendar','reminder','contact','mail','message','note','voice_memo','canvas','obsidian','saved_video','health','location','icloud_drive','summaries')
 MAC_SOURCES = SOURCES[:8]
 ACTIVE = ('queued','waiting','running','interrupted')
-CAPABILITIES = {'health':'waiting_for_device','location':'waiting_for_device','google_timeline':'manual_import_required','icloud_drive':'requires_auth','summaries':'derived_processing'}
+CAPABILITIES = {'health':'waiting_for_device','location':'waiting_for_device','icloud_drive':'requires_auth','summaries':'derived_processing'}
 
 
 def _attachment_aggregate(value):

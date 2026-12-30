@@ -2,7 +2,7 @@
 
 [All MCP tools](../../TOOLS.md) · [Personal context setup](../../resources/context/README.md)
 
-Queue a durable refresh request and return `refresh_id`. Requires `PERSONAL_CONTEXT_REFRESH_ENABLED=1`; only then does this action appear. `mode` is `recent` or `full`. Omit sources on the main MCP for privately configured enabled sources; on a source MCP omission means its own source. A source connector rejects unrelated sources. Health/location are phone pushes, Google Timeline requires manual import, iCloud Drive needs its existing authentication, and summaries are derived work; a request does not manufacture fresh data or trigger unsupported collection.
+Queue a durable refresh request and return `refresh_id`. Requires `PERSONAL_CONTEXT_REFRESH_ENABLED=1`; only then does this action appear. `mode` is `recent` or `full`. Omit sources on the main MCP for privately configured enabled sources; on a source MCP omission means its own source. A source connector rejects unrelated sources. Health/location are phone pushes, iCloud Drive needs its existing authentication, and summaries are derived work; a request does not manufacture fresh data or trigger unsupported collection.
 
 ## Call signature
 

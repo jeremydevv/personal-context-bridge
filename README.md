@@ -122,7 +122,7 @@ you want. Collection and scheduling are configured separately from MCP reads.
 | Apple Voice Memos | Complete transcripts, encrypted audio and local hybrid search | [README](docs/resources/voice_memo/README.md) |
 | Canvas | Courses, assignments, modules, pages, accessible resources and PDF evidence | [README](docs/resources/canvas/README.md) |
 | Apple Health | Selected samples, aggregates, workouts and activity summaries | [README](docs/resources/health/README.md) |
-| Travel and Timeline | OwnTracks observations and imported Google Maps Timeline history | [README](docs/resources/travel/README.md) |
+| iPhone Travel | OwnTracks location observations | [README](docs/resources/travel/README.md) |
 | Remembered places | Evidence-linked place names, descriptions and sampled visits | [README](docs/resources/places/README.md) |
 | Obsidian | Allowlisted vault notes and optional revision-checked edits | [README](docs/resources/obsidian/README.md) |
 | Instagram Saved videos | Saved-only video URLs, local speech/OCR and timestamped frames | [README](docs/resources/instagram/README.md) |

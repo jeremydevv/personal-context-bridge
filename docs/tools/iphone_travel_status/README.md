@@ -1,16 +1,16 @@
 # `iphone_travel_status`
 
-[All MCP tools](../../TOOLS.md) · [Travel and Timeline setup and sync](../../resources/travel/README.md)
+[All MCP tools](../../TOOLS.md) · [iPhone Travel setup and sync](../../resources/travel/README.md)
 
-Check last OwnTracks receipt, live location count, historical Google Maps Timeline segment count, and last historical import. A live gap can mean iOS delayed background delivery.
+Check the last OwnTracks receipt and live location count. A live gap can mean iOS delayed background delivery.
 
 ## Set up and sync
 
-Initialize with `--iphone`. Configure the OwnTracks receiver, private credentials, HTTPS/private route and phone location permissions. Historical Timeline is a separate manual JSON import, documented in the setup guide.
+Initialize with `--iphone`. Configure the OwnTracks receiver, private credentials, HTTPS/private route and phone location permissions.
 
-Run `.venv/bin/python -m iphone_context.location_receiver` with `OWNTRACKS_DB`, `OWNTRACKS_KEY_FILE` and `OWNTRACKS_CREDENTIAL_FILE`. Configure OwnTracks HTTP mode with the `/pub` endpoint. Check `iphone_travel_status`; historical imports do not establish fresh GPS.
+Run `.venv/bin/python -m iphone_context.location_receiver` with `OWNTRACKS_DB`, `OWNTRACKS_KEY_FILE` and `OWNTRACKS_CREDENTIAL_FILE`. Configure OwnTracks HTTP mode with the `/pub` endpoint. Check `iphone_travel_status`..
 
-Follow [Travel and Timeline setup and sync](../../resources/travel/README.md) for the MCP command, private configuration, permissions and detailed instructions. This tool does not install or schedule its source collector.
+Follow [iPhone Travel setup and sync](../../resources/travel/README.md) for the MCP command, private configuration, permissions and detailed instructions. This tool does not install or schedule its source collector.
 
 ## Call signature
 

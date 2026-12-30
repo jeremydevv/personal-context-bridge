@@ -75,13 +75,13 @@ class RefreshMcpContract(unittest.TestCase):
         tracker = types.ModuleType('personal_context.refresh_tracking')
         tracker.source_status = lambda source='all', database=None: {'configured':True, 'sources':{source:{'capability':'unconfigured'}}}
         tracker.refresh_status = lambda refresh_id: {'refresh_id': refresh_id, 'state': 'running', 'sources': {
-            'location': {'state': 'failed'}, 'google_timeline': {'state': 'failed'}, 'mail': {'state': 'running'}}}
+            'location': {'state': 'failed'}, 'mail': {'state': 'running'}}}
         registry = Registry()
         with patch.dict(sys.modules, {'personal_context.refresh_tracking': tracker}):
-            register(registry, 'location', allowed_sources=('location', 'google_timeline'))
+            register(registry, 'location', allowed_sources=('location',))
             result = registry.tools['data_refresh_status'][0]('fixture')
             self.assertTrue(registry.tools['data_source_status'][0]()['configured'])
-        self.assertEqual(set(result['sources']), {'location', 'google_timeline'})
+        self.assertEqual(set(result['sources']), {'location'})
         self.assertEqual(result['state'], 'failed')
 
     def test_shared_source_registrations_discover_read_tools_without_key(self):

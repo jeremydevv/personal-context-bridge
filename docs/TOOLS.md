@@ -6,7 +6,7 @@ Every tool name links to its own README. Each page points to the resource-specif
 
 ## Common refresh tracking
 
-Available on the main and source MCP surfaces. Read tools appear by default; requests require explicit refresh opt-in. Source connectors enforce their existing source scope. Health/location push timing, historical Timeline imports, iCloud authentication and generated summaries retain their separate capabilities.
+Available on the main and source MCP surfaces. Read tools appear by default; requests require explicit refresh opt-in. Source connectors enforce their existing source scope. Health/location push timing, iCloud authentication and generated summaries retain their separate capabilities.
 
 | Tool | Access |
 | --- | --- |
@@ -211,16 +211,14 @@ Available on the main and source MCP surfaces. Read tools appear by default; req
 | [`read_apple_health_workout_series`](tools/read_apple_health_workout_series/README.md) | Read |
 | [`read_apple_health_workouts`](tools/read_apple_health_workouts/README.md) | Read |
 
-## Travel and Timeline
+## iPhone Travel
 
-[Set up and sync Travel and Timeline](resources/travel/README.md)
+[Set up and sync iPhone Travel](resources/travel/README.md)
 
 | Tool | Access |
 | --- | --- |
-| [`get_historical_travel_segment`](tools/get_historical_travel_segment/README.md) | Read |
 | [`get_iphone_travel_event`](tools/get_iphone_travel_event/README.md) | Read |
 | [`iphone_travel_status`](tools/iphone_travel_status/README.md) | Read |
-| [`read_historical_travel_segments`](tools/read_historical_travel_segments/README.md) | Read |
 | [`read_iphone_travel_locations`](tools/read_iphone_travel_locations/README.md) | Read |
 
 ## Remembered places

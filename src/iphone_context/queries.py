@@ -150,15 +150,12 @@ class TravelQueries:
         now = time.time()
         age = max(0, now-fix) if fix else None
         recent = self.db.execute("SELECT sum(received_ts>=?),sum(received_ts>=?) FROM events WHERE event_type='location'", (now-86400,now-7*86400)).fetchone()
-        historical = self.db.execute("SELECT count(*) FROM timeline_segments").fetchone()[0]
-        last_import = self.db.execute("SELECT max(imported_ts) FROM timeline_imports").fetchone()[0]
         return {"source": "iphone_location", "last_received_unix": last,
                 "event_count": events, "location_count": locations,
                 "last_location_received_unix":receipt,"last_location_fix_unix":fix,
                 "location_age_seconds":round(age) if age is not None else None,
                 "location_freshness":"unknown" if age is None else ("recent" if age<=3600 else "stale_or_stationary"),
-                "location_receipts_24h":recent[0] or 0,"location_receipts_7d":recent[1] or 0,
-                "historical_segment_count": historical, "last_historical_import_unix": last_import}
+                "location_receipts_24h":recent[0] or 0,"location_receipts_7d":recent[1] or 0}
 
     def locations(self, start: str, end: str, limit: int = 200) -> dict:
         lo, hi = epoch_range(start, end, milliseconds=False)
@@ -179,43 +176,3 @@ class TravelQueries:
             return {"found": False}
         import json
         return {"found": True, "event": json.loads(row[0]), "received_unix": row[1]}
-
-    def historical_segments(self, start: str, end: str, kind: str = "all", limit: int = 100) -> dict:
-        lo, hi = epoch_range(start, end, milliseconds=False)
-        limit = bounded_limit(limit)
-        if kind not in ("all", "visit", "activity", "path", "other"):
-            raise ValueError("kind must be all, visit, activity, path, or other")
-        sql = ("SELECT digest,kind,start_ts,end_ts,lat,lon,place_id,source, "
-               "json_extract(payload,'$.visit.topCandidate.semanticType'), "
-               "json_extract(payload,'$.visit.probability'), "
-               "json_extract(payload,'$.activity.topCandidate.type'), "
-               "json_extract(payload,'$.activity.distanceMeters'), "
-               "json_array_length(payload,'$.timelinePath') "
-               "FROM timeline_segments WHERE end_ts>=? AND start_ts<?")
-        args: list = [lo, hi]
-        if kind != "all":
-            sql += " AND kind=?"
-            args.append(kind)
-        sql += " ORDER BY start_ts DESC LIMIT ?"
-        args.append(limit)
-        rows = self.db.execute(sql, args).fetchall()
-        return {"last_historical_import_unix": self.status()["last_historical_import_unix"],
-                "segments": [{"id": r[0], "kind": r[1], "start_unix": r[2],
-                              "end_unix": r[3], "latitude": r[4], "longitude": r[5],
-                              "place_id": r[6], "source": r[7],
-                              "semantic_type": r[8], "visit_probability": r[9],
-                              "activity_type": r[10], "distance_m": r[11],
-                              "path_points": r[12]} for r in rows]}
-
-    def historical_segment(self, segment_id: str) -> dict:
-        if len(segment_id) != 64 or any(c not in "0123456789abcdef" for c in segment_id):
-            raise ValueError("segment_id must be a SHA-256 hex digest from read_historical_travel_segments")
-        row = self.db.execute(
-            "SELECT payload,source,first_import_run FROM timeline_segments WHERE digest=?",
-            (segment_id,),
-        ).fetchone()
-        if row is None:
-            return {"found": False}
-        import json
-        return {"found": True, "segment": json.loads(row[0]), "source": row[1],
-                "first_import_run": row[2]}

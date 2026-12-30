@@ -100,7 +100,6 @@ can warn about stale data but must not silently trigger a GUI-dependent refresh.
 | Saved videos | Saved-only GET plus separate anonymous processing | Keep strict Saved scope; track list collection, media and indexing phases separately. |
 | Health | Phone upload and Ubuntu ingestion | Expose actual upload/sample freshness and receiver state. Server cannot force a phone capture; report waiting-for-device or unsupported remote refresh. |
 | OwnTracks | Device-pushed location and server processing | Distinguish latest fix, receipt and processing. Server cannot force a new phone fix. |
-| Google Timeline | Explicit import | Report import provenance and manual-import requirement; do not invent automatic refresh. |
 | iCloud Drive | Read-only live access, authentication deferred | Report not connected/live-read capability. Refresh does not create an offline mirror or initiate authentication. |
 | Generated summaries | Separate enrichment workers | Report backlog, processing success and source-version coverage separately from source refresh completion. |
 

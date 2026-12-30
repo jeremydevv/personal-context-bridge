@@ -33,28 +33,6 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_by_time ON events(event_ts);
 CREATE INDEX IF NOT EXISTS events_by_type_time ON events(event_type, event_ts);
-CREATE TABLE IF NOT EXISTS timeline_segments (
-    digest TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,
-    start_ts INTEGER NOT NULL,
-    end_ts INTEGER NOT NULL,
-    lat REAL,
-    lon REAL,
-    place_id TEXT,
-    source TEXT NOT NULL,
-    first_import_run TEXT NOT NULL,
-    payload TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS timeline_segments_by_time ON timeline_segments(start_ts);
-CREATE INDEX IF NOT EXISTS timeline_segments_by_kind_time ON timeline_segments(kind, start_ts);
-CREATE TABLE IF NOT EXISTS timeline_imports (
-    run_id TEXT PRIMARY KEY,
-    source TEXT NOT NULL,
-    source_sha256 TEXT NOT NULL,
-    imported_ts INTEGER NOT NULL,
-    seen_count INTEGER NOT NULL,
-    inserted_count INTEGER NOT NULL
-);
 """
 
 

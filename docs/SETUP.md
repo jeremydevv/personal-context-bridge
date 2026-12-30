@@ -255,23 +255,6 @@ the private `owntracks.password` contents, and grant the location permissions yo
 want. Background collection and delivery depend on iOS scheduling and permissions.
 Neither bridge can force fresh phone uploads; check receipt times.
 
-## Google Maps Timeline
-
-Export your on-phone Timeline JSON. The importer accepts the `semanticSegments`
-object or corresponding segment array, not every Google Takeout schema.
-Read it through stdin to avoid making another plaintext copy:
-
-```sh
-export IPHONE_ARCHIVE_KEY_FILE="$CONTEXT_RUNTIME/archive.key"
-export IPHONE_TRAVEL_DB="$CONTEXT_RUNTIME/travel.sqlite3"
-.venv/bin/python -m iphone_context.timeline_import --db "$IPHONE_TRAVEL_DB" --key-file "$IPHONE_ARCHIVE_KEY_FILE" < /private/path/timeline-export.json
-```
-
-The importer bounds input size, streams records, deduplicates segments, and stores
-exact coordinates in the encrypted travel archive. No Google password or OAuth
-credential is used by this importer. Preserve/protect or delete your original
-export deliberately; importing it does not remove the original.
-
 ## Obsidian
 
 Mount/unlock your encrypted vault root, then configure
